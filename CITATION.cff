@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "LatinCy Learn"
+abstract: "Latin exercise builder powered by LatinCy models/tools/datasets"
+authors:
+  - family-names: Burns
+    given-names: Patrick J.
+    email: patrick@diyclassics.org
+    orcid: "https://orcid.org/0000-0003-2158-866X"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-11"
+repository-code: "https://github.com/latincy/latincy-learn"
+references:
+  - type: book
+    abbreviation: "Initium"
+    authors:
+      - family-names: "Appleton"
+        given-names: "R. B."
+      - family-names: "Jones"
+        given-names: "W. H. S."
+    title: "Initium: A First Latin Course on the Direct Method"
+    year: 1916
+    publisher:
+      name: "Cambridge University Press"
+      city: "Cambridge"
+    url: "https://la.wikisource.org/wiki/Liber:Initium;_a_first_Latin_course_on_the_direct_method_%28IA_initiumfirstlati00appl%29.pdf"
+  - type: book
+    abbreviation: "D'Ooge"
+    authors:
+      - family-names: "D'Ooge"
+        given-names: "Benjamin L."
+    title: "Latin for Beginners"
+    year: 1911
+    publisher:
+      name: "Ginn and Company"
+      city: "Boston"
+    url: "https://en.wikisource.org/wiki/Latin_for_beginners_%281911%29"
+  - type: book
+    abbreviation: "A New Latin Primer"
+    authors:
+      - family-names: "Maxey"
+        given-names: "Mima"
+      - family-names: "Fay"
+        given-names: "Marjorie J."
+    title: "A New Latin Primer"
+    year: 1933
+    publisher:
+      name: "D. C. Heath and Company"
+      city: "Boston"
+    url: "https://la.wikisource.org/wiki/A_New_Latin_Primer"
+  - type: book
+    abbreviation: "Ora Maritima"
+    authors:
+      - family-names: "Sonnenschein"
+        given-names: "E. A."
+    title: "Ora Maritima: A Latin Story for Beginners, with Grammar and Exercises"
+    edition: "6th ed."
+    year: 1909
+    publisher:
+      name: "Swan Sonnenschein & Co."
+      city: "London"
+    url: "https://en.wikisource.org/wiki/Ora_Maritima"

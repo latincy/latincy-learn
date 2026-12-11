@@ -1,0 +1,196 @@
+/* LatinCy Learn — drill component styles.
+   Everything the drill engine (drill_engine.js) renders, scoped under
+   .latincy-drills (the mount container) and .latincy-drills-bar (the
+   skip / type-filter / progress control row). No page chrome, no fonts.
+   Every color reads a --ld-* custom property with the LatinCy house
+   palette as fallback — a host page rethemes by overriding those. */
+.latincy-drills, .latincy-drills-bar {
+  --ld-accent: #1d70c7;         /* brand Primary — 5.0:1 on white (WCAG AA) */
+  --ld-accent-text: #fff;
+  --ld-accent-soft: #eaf2fb;
+  --ld-ink: #1a1a1a;
+  --ld-muted: #5f6368;
+  --ld-line: #d9dce1;
+  --ld-ok: #1a7f4b;
+  --ld-ok-bg: #e7f5ec;
+  --ld-bad: #b3261e;
+  --ld-bad-bg: #fdeceb;
+  --ld-near: #8a6100;
+  --ld-near-bg: #fff4d1;
+  --ld-card: #fff;
+  --ld-code-bg: #f3f4f6;
+}
+
+/* Control bar */
+.latincy-drills-bar { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.latincy-drills-bar .progress { color: var(--ld-muted); font-size: 0.85rem; margin-left: auto; }
+.latincy-drills-bar .ghost {
+  font: inherit; font-weight: 500;
+  background: var(--ld-card); color: var(--ld-accent);
+  border: 1px solid var(--ld-accent); border-radius: 8px;
+  padding: 0.55rem 1.1rem; cursor: pointer;
+}
+.latincy-drills-bar .ghost:hover { opacity: 0.92; }
+.latincy-drills-bar select.pill {
+  font: inherit; padding: 0.45rem 0.6rem;
+  border: 1px solid var(--ld-line); border-radius: 8px; background: var(--ld-card);
+}
+
+/* Report panel, appended to the card the learner reports */
+.latincy-drills .report-panel { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--ld-line); }
+.latincy-drills .report-panel .report-prompt { color: var(--ld-muted); font-size: 0.9rem; }
+.latincy-drills .report-panel .ghost {
+  font: inherit; font-size: 0.9rem; background: var(--ld-card); color: var(--ld-accent);
+  border: 1px solid var(--ld-accent); border-radius: 8px; padding: 0.35rem 0.8rem; cursor: pointer;
+}
+
+/* Card */
+.latincy-drills .card {
+  background: var(--ld-card);
+  border: 2px solid var(--ld-line);
+  border-radius: 10px;
+  padding: 1.2rem 1.3rem;
+  margin: 0.6rem 0;
+  color: var(--ld-ink);
+}
+.latincy-drills .card.active { border-color: var(--ld-accent); }
+.latincy-drills .tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ld-accent);
+  margin-bottom: 0.6rem;
+}
+.latincy-drills .sentence { font-size: 1.25rem; line-height: 1.7; margin: 0.2rem 0 0.5rem; }
+.latincy-drills .sentence .target {   /* word being parsed — highlighted, not bracketed */
+  color: var(--ld-accent);
+  font-weight: 700;
+  border-bottom: 2px solid var(--ld-accent);
+  padding: 0 0.1rem;
+}
+.latincy-drills .sentence .blank,
+.latincy-drills .entry .blank {       /* cloze gap — a wide fill-in line, dropped below the baseline */
+  display: inline-block;
+  min-width: 6em;
+  border-bottom: 2.5px solid var(--ld-accent);
+  margin: 0 0.2rem;
+  vertical-align: -0.35em;            /* sit the line below the text baseline, like a blank to complete */
+}
+.latincy-drills .sentence .blank[data-blank] {   /* labeled gap (double cloze): A / B until solved */
+  text-align: center;
+  font-size: 0.7em;
+  font-weight: 600;
+  color: var(--ld-muted);
+  vertical-align: -0.2em;
+}
+.latincy-drills .sentence .blank.filled { font-size: inherit; font-weight: inherit; color: var(--ld-accent); }
+.latincy-drills .hint { color: var(--ld-muted); font-size: 0.9rem; font-style: italic; margin: -0.5rem 0 0.9rem; }
+/* wh_question: the generated Latin question, set like the sentence it asks about */
+.latincy-drills .question { font-size: 1.2rem; font-weight: 600; margin: 0.2rem 0 0.6rem; }
+/* feature chips (transform / form production targets): data, not prose */
+.latincy-drills .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.8rem; }
+.latincy-drills .chip { font-size: 0.82rem; border: 1px solid var(--ld-line); border-radius: 999px; padding: 0.1rem 0.6rem; color: var(--ld-muted); }
+.latincy-drills .chip.bad { border-color: var(--ld-bad); color: var(--ld-bad); background: var(--ld-bad-bg); }
+/* agreement head (ending cloze) */
+.latincy-drills .sentence .head { text-decoration: underline dotted var(--ld-accent); text-underline-offset: 0.25em; }
+.latincy-drills .sentence.source { font-size: 1.05rem; color: var(--ld-muted, inherit); }   /* the passage sentence a rewrite starts from */
+/* principal parts / paradigm: the dictionary line */
+.latincy-drills .entry { font-size: 1.15rem; font-weight: 600; letter-spacing: 0.01em; margin: 0.2rem 0 0.7rem; }
+.latincy-drills .entry .blank { min-width: 4em; }   /* one word of a dictionary entry, not a sentence gap */
+/* typed answers */
+.latincy-drills .type-row { display: flex; gap: 0.5rem; margin: 0.3rem 0 0.6rem; }
+.latincy-drills .answer { flex: 1; font: inherit; font-size: 1.05rem; padding: 0.5rem 0.7rem; border: 2px solid var(--ld-line); border-radius: 8px; }
+.latincy-drills .answer.ok { border-color: var(--ld-ok); background: var(--ld-ok-bg); }
+.latincy-drills .answer.bad { border-color: var(--ld-bad); background: var(--ld-bad-bg); }
+/* paradigm board */
+.latincy-drills table.paradigm { border-collapse: collapse; margin: 0.4rem 0 0.9rem; }
+.latincy-drills table.paradigm th { font-size: 0.85rem; color: var(--ld-muted); font-weight: 600; padding: 0.25rem 0.6rem; text-align: left; }
+.latincy-drills table.paradigm td.cell { min-width: 8rem; height: 2.2rem; border: 1px dashed var(--ld-line); padding: 0.2rem 0.6rem; cursor: pointer; }
+.latincy-drills table.paradigm td.cell.attested { border-style: solid; border-color: var(--ld-accent); }
+.latincy-drills table.paradigm td.cell.ok { background: var(--ld-ok-bg); border-color: var(--ld-ok); cursor: default; }
+.latincy-drills table.paradigm td.cell.bad { background: var(--ld-bad-bg); }
+.latincy-drills table.paradigm td.none { border: none; cursor: default; }
+.latincy-drills .opt.sel { outline: 2px solid var(--ld-accent); outline-offset: 1px; }
+@media (max-width: 520px) { .latincy-drills table.paradigm td.cell { min-width: 5.5rem; } }
+.latincy-drills table.paradigm td.cell.given { font-weight: 600; }
+.latincy-drills .cell-input { width: 100%; padding: 0.2rem 0.4rem; font-size: 0.95rem; border-width: 1px; }
+/* recall: study bar drains, then word-by-word marks */
+.latincy-drills .study-bar { height: 4px; background: var(--ld-line); border-radius: 2px; overflow: hidden; margin: 0.2rem 0 0.8rem; }
+.latincy-drills .study-fill { height: 100%; background: var(--ld-accent); transform-origin: left; animation: ld-drain linear forwards; }
+@keyframes ld-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.latincy-drills .recall-input { width: 100%; resize: vertical; margin-bottom: 0.5rem; }
+.latincy-drills .w-ok { color: var(--ld-ok); }
+.latincy-drills .w-missing { color: var(--ld-bad); text-decoration: underline wavy; }
+.latincy-drills .w-extra { color: var(--ld-muted); text-decoration: line-through; }
+@media (prefers-reduced-motion: reduce) { .latincy-drills .study-fill { animation: none; } }
+/* replay: look at the studied sentence again */
+.latincy-drills .opt.replay { margin-left: 0.5rem; padding: 0.45rem 0.8rem; vertical-align: top; }
+.latincy-drills .opts + .opt.replay, .latincy-drills .words + .opt.replay { margin: 0.6rem 0 0; }
+/* dependency click: the sentence as a row of word buttons */
+.latincy-drills .words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.35rem; margin: 0.6rem 0 0.9rem; }
+.latincy-drills .words .punct { color: var(--ld-muted); }
+.latincy-drills .opt.word { padding: 0.35rem 0.6rem; font-size: 1.05rem; }
+.latincy-drills .opt.word.target { border-color: var(--ld-accent); border-width: 2px; font-weight: 700; opacity: 1; }
+/* completion / score card */
+.latincy-drills .done-score { font-size: 2rem; font-weight: 700; color: var(--ld-accent); margin: 0.3rem 0; }
+.latincy-drills .prompt { color: var(--ld-muted); font-size: 0.95rem; margin-bottom: 0.9rem; }
+.latincy-drills .cue { font-size: 1.35rem; font-weight: 700; margin: 0.2rem 0 0.8rem; }
+.latincy-drills .cue small { color: var(--ld-muted); font-weight: 400; font-size: 0.8rem; }
+
+/* Primary action buttons the engine creates (Next, Start over) */
+.latincy-drills .act {
+  font: inherit; font-weight: 500;
+  background: var(--ld-accent); color: var(--ld-accent-text);
+  border: none; border-radius: 8px;
+  padding: 0.55rem 1.1rem; cursor: pointer;
+}
+.latincy-drills .act:hover { opacity: 0.92; }
+
+/* Option chips — click to answer (no dropdowns) */
+.latincy-drills .opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.latincy-drills .opt {
+  font: inherit;
+  color: var(--ld-ink);
+  background: var(--ld-card);
+  border: 1.5px solid var(--ld-line);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+.latincy-drills .opt:hover { border-color: var(--ld-accent); }
+.latincy-drills .opt.ok { background: var(--ld-ok-bg); border-color: var(--ld-ok); color: var(--ld-ok); font-weight: 600; }
+.latincy-drills .opt.bad { background: var(--ld-bad-bg); border-color: var(--ld-bad); color: var(--ld-bad); }
+.latincy-drills .opt.near { background: var(--ld-near-bg); border-color: var(--ld-near); color: var(--ld-near); }
+.latincy-drills .opt.sel { border-color: var(--ld-accent); background: var(--ld-accent-soft); box-shadow: 0 0 0 1.5px var(--ld-accent) inset; }
+.latincy-drills .opt:disabled { cursor: default; opacity: 0.85; }
+
+/* Two-column matching grid — tap a Latin word, tap its meaning */
+.latincy-drills .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 1.25rem; margin-top: 0.4rem; }
+.latincy-drills .match-col { display: flex; flex-direction: column; gap: 0.55rem; }
+.latincy-drills .opt.match { width: 100%; text-align: center; border-radius: 10px; padding: 0.65rem 0.8rem; }
+.latincy-drills .opt.match[data-form] { font-weight: 600; }
+/* a matched (correct) pair fades to ~50% so it clearly reads as done / out of play */
+.latincy-drills .opt.match.ok { opacity: 0.5; }
+
+/* Morph chips: one row of clickable values per feature */
+.latincy-drills .feat { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.4rem 0; }
+.latincy-drills .feat .label { min-width: 5.5rem; font-weight: 600; color: var(--ld-muted); }
+
+.latincy-drills .feedback { margin-top: 0.9rem; font-weight: 600; min-height: 1.3em; }
+.latincy-drills .feedback.ok { color: var(--ld-ok); }
+.latincy-drills .feedback.bad { color: var(--ld-bad); }
+.latincy-drills .feedback.near { color: var(--ld-near); }
+
+.latincy-drills .reveal { margin-top: 0.7rem; font-size: 0.82rem; }
+.latincy-drills .reveal summary { cursor: pointer; color: var(--ld-accent); }
+.latincy-drills .key { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem;
+       background: var(--ld-code-bg); padding: 0.15rem 0.4rem; border-radius: 5px; }
+
+.latincy-drills :focus-visible, .latincy-drills-bar :focus-visible {
+  outline: 2px solid var(--ld-accent); outline-offset: 2px;
+}
+/* sentence tiles: the line being rebuilt keeps its height while empty */
+.latincy-drills .sentence.tiles-built { min-height: 1.7em; border-bottom: 1px solid var(--ld-line, #ddd); }

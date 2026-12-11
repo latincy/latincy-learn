@@ -1,0 +1,92 @@
+[project]
+name = "latincy-learn"
+version = "0.1.0"
+description = "Latin exercise builder powered by LatinCy models/tools/datasets"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Patrick J. Burns", email = "patrick@diyclassics.org"}
+]
+keywords = ["latin", "nlp", "exercises", "spacy", "latincy", "classical-languages"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Education",
+    "Topic :: Text Processing :: Linguistic",
+    "Natural Language :: Latin",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/latincy/latincy-learn"
+Repository = "https://github.com/latincy/latincy-learn"
+
+[project.optional-dependencies]
+# The spaCy runtime, needed for producer-side generation from raw text
+# (latincy-learn-generate-bank, latincy-build-site). The core library —
+# exercises, bank serialization, the substrate adapter — is stdlib-only.
+# The model is installed from its Hugging Face wheel and PyPI metadata cannot carry a wheel URL,
+# so it is installed separately (README); the dev group below pins it for uv.
+model = [
+    "spacy>=3.0",
+]
+# Producer-side gloss/citation source (Whitaker's Words via spaCy components).
+# Optional: the generator works without it; when present, add the
+# "whitakers_words" pipe before generation to enrich translation/vocab drills.
+lexicon = [
+    "latincy-lexicon>=0.14.0",
+]
+
+# spaCy discovers the factory here, so nlp.add_pipe("latincy_exercises") needs
+# no import (the component itself still needs the [model] extra).
+[project.entry-points.spacy_factories]
+latincy_exercises = "latincy_learn.component:create_latincy_exercises"
+
+[project.scripts]
+latincy-learn = "latincy_learn.cli:main"
+latincy-learn-generate-bank = "latincy_learn.bank:_cli_generate_bank"
+latincy-learn-preview-bank = "latincy_learn.bank:_cli_preview_bank"
+latincy-build-site = "latincy_learn.site:main"
+latincy-learn-catalog = "latincy_learn.catalog:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/latincy_learn"]
+
+[tool.hatch.build.targets.sdist]
+# Library and tests only. scripts/ stays in the repo, not on PyPI.
+# The deployment (Docker files, web/) is in latincy-learn-site.
+include = [
+    "src/latincy_learn/",
+    "tests/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CITATION.cff",
+    "pyproject.toml",
+]
+
+[tool.uv.sources]
+la-core-web-lg = { url = "https://huggingface.co/latincy/la_core_web_lg/resolve/main/la_core_web_lg-3.9.8-py3-none-any.whl" }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "la-core-web-lg",
+    "spacy>=3.0",
+    # Whitaker's glosses (whitakers_words pipe) so dev builds get real
+    # Latin->English vocab drills; same package as the [lexicon] extra.
+    "latincy-lexicon>=0.14.0",
+]

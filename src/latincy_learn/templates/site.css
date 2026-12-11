@@ -1,0 +1,99 @@
+/* LatinCy Learn — house style.
+   Mirrors latincy-lexicon-site: Lexend typeface (where the reader has it
+   installed; no font is downloaded) + brand Primary #1d70c7
+   (see latincy-project/docs/brand.md, the canonical brand source). No
+   framework — hand-rolled, accessible, centered single-column. */
+:root {
+  --accent: #1d70c7;          /* brand Primary — 5.0:1 on white (WCAG AA) */
+  --accent-text: #fff;
+  --ink: #1a1a1a;
+  --muted: #5f6368;
+  --line: #d9dce1;
+  --ok: #1a7f4b;
+  --ok-bg: #e7f5ec;
+  --bad: #b3261e;
+  --bad-bg: #fdeceb;
+  --card: #fff;
+  --bg: #fbfbfc;
+  font-family: "Lexend", -apple-system, system-ui, Segoe UI, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* Header / brand wordmark */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding: 1.1rem 0 0.6rem;
+  margin-bottom: 1.4rem;
+}
+.brand {
+  text-decoration: none;
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.brand .brand-2 { color: var(--ink); }
+.subtitle { color: var(--muted); font-size: 0.85rem; }
+header nav a { color: var(--accent); text-decoration: none; font-size: 0.9rem; margin-left: 1rem; }
+
+h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.2rem; }
+.page-meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.page-meta a { color: var(--accent); }
+
+/* Control bar */
+.bar { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.progress { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+
+button {
+  font: inherit;
+  font-weight: 500;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1.1rem;
+  cursor: pointer;
+}
+button:hover { opacity: 0.92; }
+button.ghost { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+select.pill { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+
+/* Drill components (.card, .opt, .match-grid, .feat, …) live in drill.css,
+   scoped under .latincy-drills — shared as package data with other hosts
+   (e.g. latincy-viewer's drills pages). This file is page chrome only. */
+
+/* Index library */
+.lookup input[type="search"] {
+  width: 100%; padding: 0.7rem 0.9rem; font: inherit; font-size: 1.05rem;
+  border: 1px solid var(--line); border-radius: 8px; margin-bottom: 1rem;
+}
+.item { display: block; text-decoration: none; color: inherit;
+        background: var(--card); border: 2px solid var(--line); border-radius: 10px;
+        padding: 0.9rem 1.1rem; margin: 0.6rem 0; }
+.item:hover { border-color: var(--accent); }
+.item h2 { margin: 0 0 0.2rem; font-size: 1.1rem; color: var(--accent); }
+.item .sub { color: var(--muted); font-size: 0.88rem; }
+.badges { margin-top: 0.4rem; }
+.badge { display: inline-block; font-size: 0.72rem; color: var(--muted);
+         border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.6rem;
+         margin: 0.15rem 0.3rem 0.15rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line);
+         color: var(--muted); font-size: 0.8rem; }
+footer a { color: var(--accent); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="la">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ — LatinCy Learn</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="drill.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">LatinCy <span class="brand-2">Learn</span></a>
+  <nav><a href="index.html">all texts</a></nav>
+</header>
+
+<h1>__TITLE__</h1>
+<p class="page-meta">__META__</p>
+
+<div class="bar latincy-drills-bar">
+  <button id="skip" class="ghost">Skip →</button>
+  <button id="report" class="ghost">Report</button>
+  <label class="visually-hidden" for="filter">exercise type</label>
+  <select id="filter" class="pill"><option value="">all types</option></select>
+  <span class="progress" id="progress"></span>
+</div>
+<div id="slot"></div>
+
+<footer>
+  Pre-baked with <a href="https://huggingface.co/latincy">LatinCy</a> ·
+  glosses from <a href="https://mk270.github.io/whitakers-words/">Whitaker's Words</a>__STATIC_CLAIM__
+</footer>
+
+<script src="drill_engine.js"></script>
+__REPORT_JS__
+<script>
+// Self-contained: the whole exercise bank is inlined. No network, no model.
+window.__BANK__ = __LATINCY_BANK_JSON__;
+LatincyDrills.mount(document.getElementById("slot"), window.__BANK__, {
+  progressEl: document.getElementById("progress"),
+  filterEl: document.getElementById("filter"),
+  skipEl: document.getElementById("skip"),
+  reportEl: document.getElementById("report"),
+  schedule: __SCHEDULE__,
+});
+</script>
+</body>
+</html>
