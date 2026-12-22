@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LatinCy Learn — drill library</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">LatinCy <span class="brand-2">Learn</span></a>
+  <span class="subtitle">__COUNT__ texts · drop in Latin, drill forever</span>
+</header>
+
+<h1>Drill library</h1>
+<p class="page-meta">Pick a text. Every drill is generated from that passage and runs offline — no login, no tracking.</p>
+
+<div class="lookup">
+  <label class="visually-hidden" for="q">Filter texts</label>
+  <input type="search" id="q" placeholder="filter by title, author, genre…">
+</div>
+<div id="list">
+__ROWS__
+</div>
+
+<footer>
+  Built with <a href="https://huggingface.co/latincy">LatinCy</a> ·
+  glosses from <a href="https://mk270.github.io/whitakers-words/">Whitaker's Words</a> · static site.
+</footer>
+<script>
+  const q=document.getElementById('q'), items=[...document.querySelectorAll('.item')];
+  q.addEventListener('input',()=>{ const t=q.value.toLowerCase();
+    items.forEach(it=>{ it.style.display = it.dataset.search.includes(t) ? "" : "none"; }); });
+</script>
+</body>
+</html>

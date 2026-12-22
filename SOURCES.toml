@@ -1,0 +1,19 @@
+# Data inventory (machine-readable): what this repo produces and what each output is built from.
+# ref: a LatinCy catalog resource id, or "<repo>:<artifact>" for another LatinCy repo's output.
+# role: publishes | trains | informs | evaluates | tests | cites | reads.
+# license: SPDX-style id; "internal" = not distributed; "unknown" = nothing declared.
+# Human-readable record with rights statements: SOURCES.md.
+schema = 1
+
+# No third-party data ships with the package. Corpora (UD treebanks and others) are read through
+# latincy-readers, a declared dependency that credits them.
+[artifacts.package]
+path = "src/latincy_learn/"
+license = "MIT"
+published = ["github:latincy/latincy-learn", "pypi:latincy-learn"]
+inputs = [
+  { ref = "textbook-dooge-1911", role = "cites", via = "README Textbooks" },
+  { ref = "textbook-appleton-jones-1916", role = "cites", via = "README Textbooks" },
+  { ref = "textbook-maxey-fay-1933", role = "cites", via = "README Textbooks" },
+  { ref = "textbook-sonnenschein-1909", role = "cites", via = "README Textbooks" },
+]

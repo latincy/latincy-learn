@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="la">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LatinCy Learn — drills</title>
+<style>
+/* House page chrome (site.css), inlined so this file is self-contained. */
+__SITE_CSS__
+/* Drill component styles (drill.css), inlined — single-sourced package data. */
+__DRILL_CSS__
+
+/* Single-page layout: sticky left nav, one page visible at a time. */
+body.nav-site { max-width: none; padding: 0 1rem 3rem; }
+.site { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.8rem; max-width: 84rem; margin: 0 auto; align-items: start; }
+nav.left { position: sticky; top: 0; display: flex; flex-direction: column; gap: 0.2rem; padding: 1.1rem 0; max-height: 100vh; overflow-y: auto; }
+nav.left .brand { font-size: 1.25rem; margin: 0 0.6rem 0.6rem; }
+nav.left h3 { margin: 0.9rem 0.6rem 0.2rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+nav.left a { display: block; padding: 0.45rem 0.6rem; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.92rem; }
+nav.left a small { display: block; color: var(--muted); font-weight: 400; font-size: 0.76rem; }
+nav.left a[aria-current="page"] { background: var(--accent); color: var(--accent-text); }
+nav.left a[aria-current="page"] small { color: var(--accent-text); opacity: 0.8; }
+nav.left .hint { margin: 1.2rem 0.6rem 0; color: var(--muted); font-size: 0.74rem; }
+main { min-width: 0; max-width: 52rem; padding: 1.1rem 0; }
+table.results { border-collapse: collapse; margin: 0.5rem 0 1rem; min-width: 22rem; }
+table.results th, table.results td { text-align: left; padding: 0.35rem 0.8rem; border-bottom: 1px solid var(--line); }
+table.results th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+section.page[hidden] { display: none; }
+section.page h1 { margin-top: 0.3rem; }
+body.present .site { grid-template-columns: 1fr; max-width: 56rem; }
+body.present nav.left, body.present .bar, body.present footer { display: none; }
+@media (max-width: 820px) {
+  .site { grid-template-columns: 1fr; }
+  nav.left { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; }
+  nav.left .brand, nav.left h3, nav.left .hint { width: 100%; }
+}
+</style>
+</head>
+<body class="nav-site">
+<div class="site">
+  <nav class="left" aria-label="Pages">
+    <a class="brand" href="#">LatinCy <span class="brand-2">Learn</span></a>
+    <h3>texts</h3>
+__NAV_TEXTS__
+    <h3>exercise types</h3>
+__NAV_FAMILIES__
+    <a href="#results" data-page="results">results</a>
+    <p class="hint">__COUNT__ · <kbd>p</kbd> presentation · <kbd>m</kbd> memory<span class="mem-on" hidden> ●</span></p>
+  </nav>
+  <main>
+__PAGES__
+    <section class="page" id="page-results" hidden>
+      <h1>results</h1>
+      <table class="results"><thead><tr><th>type</th><th>n</th><th>clean</th><th>%</th><th>avg s</th></tr></thead>
+        <tbody></tbody></table>
+      <div class="bar"><button class="csv ghost">CSV ↓</button></div>
+    </section>
+    <footer>
+      Pre-baked with <a href="https://huggingface.co/latincy">LatinCy</a> ·
+      glosses from <a href="https://mk270.github.io/whitakers-words/">Whitaker's Words</a>__STATIC_CLAIM__
+    </footer>
+  </main>
+</div>
+
+<script>
+/* LatinCy Learn drill engine (drill_engine.js), inlined. */
+__ENGINE_JS__
+</script>
+<script>
+// Self-contained: every text's exercise bank is inlined. No network, no model.
+window.__BANKS__ = __BANKS_JSON__;
+(function () {
+  const BANKS = window.__BANKS__;
+  // Each card knows its text, so a report or log row from a type page names it.
+  Object.entries(BANKS).forEach(([k, items]) => items.forEach(e => { e.bank = k; }));
+  const TAG = (window.LatincyDrills && window.LatincyDrills.TAG) || {};
+  const links = [...document.querySelectorAll("nav.left a[data-page]")];
+  const pages = [...document.querySelectorAll("section.page")];
+  let mounted = {};
+  // Memory mode (m): remembered per browser; storage may be unavailable.
+  const MEM_KEY = "latincy-drills-memory";
+  let memory = false;
+  try { memory = window.localStorage.getItem(MEM_KEY) === "1"; } catch (e) { /* no storage */ }
+  const memDot = document.querySelector(".mem-on");
+  if (memDot) memDot.hidden = !memory;
+
+  // Exercise-type labels are single-sourced in the engine's TAG map.
+  links.forEach(a => {
+    const t = a.dataset.type;
+    if (t) a.firstChild.textContent = TAG[t] || t.replace(/_/g, " ");
+  });
+  pages.forEach(sec => {
+    const t = sec.dataset.type;
+    if (t) sec.querySelector("h1").textContent = TAG[t] || t.replace(/_/g, " ");
+  });
+
+  function bankFor(id) {
+    if (id === "mine") return BANKS.__mine || [];
+    if (id.startsWith("t-")) return BANKS[id.slice(2)] || [];
+    if (id.startsWith("f-")) { const t = id.slice(2); return Object.values(BANKS).flat().filter(e => e.type === t); }
+    return [];
+  }
+
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  // Per-type results from this browser's log (LatincyDrills.summary): data only.
+  function renderResults() {
+    const body = document.querySelector("#page-results tbody");
+    const rows = Object.entries(window.LatincyDrills.summary()).sort((a, b) => b[1].n - a[1].n);
+    body.innerHTML = rows.map(([t, s]) =>
+      `<tr><td>${esc(TAG[t] || t)}</td><td>${s.n}</td><td>${s.clean}</td>` +
+      `<td>${s.n ? Math.round(100 * s.clean / s.n) : 0}</td><td>${(s.ms / 1000).toFixed(1)}</td></tr>`).join("");
+  }
+  document.querySelector("#page-results .csv").onclick = () => window.LatincyDrills.exportCSV();
+
+  function show(id) {
+    if (!pages.some(p => p.id === "page-" + id)) id = links.length ? links[0].dataset.page : "";
+    pages.forEach(p => { p.hidden = p.id !== "page-" + id; });
+    links.forEach(a => { if (a.dataset.page === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (id === "results") { renderResults(); return; }
+    const sec = document.getElementById("page-" + id);
+    if (sec && !mounted[id]) {
+      mounted[id] = true;
+      const filter = sec.querySelector(".filter");
+      if (sec.dataset.type && filter) filter.parentElement.style.display = "none";   // family pages: one type already
+      window.LatincyDrills.mount(sec.querySelector(".slot"), bankFor(id), {
+        progressEl: sec.querySelector(".progress"),
+        filterEl: sec.dataset.type ? null : filter,
+        skipEl: sec.querySelector(".skip"),
+        reportEl: sec.querySelector(".report"),
+        source: id,
+        memory: memory,
+        schedule: __SCHEDULE__,
+      });
+    }
+  }
+
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  document.addEventListener("keydown", e => {
+    if (/input|select|textarea/i.test(e.target.tagName)) return;
+    if (e.key === "p") document.body.classList.toggle("present");
+    if (e.key === "m") {
+      memory = !memory;
+      try { window.localStorage.setItem(MEM_KEY, memory ? "1" : "0"); } catch (err) { /* no storage */ }
+      if (memDot) memDot.hidden = !memory;
+      mounted = {};                       // remount pages with the new setting
+      document.querySelectorAll("section.page .slot").forEach(sl => { sl.innerHTML = ""; });
+      show(location.hash.slice(1));
+    }
+  });
+  window.__showPage = show;
+  window.__remount = id => { delete mounted[id]; };
+  show(location.hash.slice(1));
+})();
+</script>
+<script>
+__API_JS__
+</script>
+__REPORT_JS__
+</body>
+</html>
