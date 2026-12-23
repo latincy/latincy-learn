@@ -59,6 +59,21 @@ references:
         value: "https://commons.wikimedia.org/wiki/File:MAXEY,_Mima;_FAY,_Marjorie_-_A_New_Latin_Primer_(1933).pdf"
         description: "Scan on Wikimedia Commons"
   - type: book
+    abbreviation: "Fabulae Faciles"
+    authors:
+      - family-names: "Ritchie"
+        given-names: "Francis"
+    editors:
+      - family-names: "Kirtland"
+        given-names: "John Copeland"
+        name-suffix: "Jr."
+    title: "Ritchie's Fabulae Faciles: A First Latin Reader"
+    year: 1903
+    publisher:
+      name: "Longmans, Green"
+      city: "New York"
+    url: "https://www.gutenberg.org/ebooks/8997"
+  - type: book
     abbreviation: "Ora Maritima"
     authors:
       - family-names: "Sonnenschein"
