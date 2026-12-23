@@ -6,7 +6,7 @@
 
 **Latin exercise builder powered by [LatinCy](https://github.com/latincy) models/tools/datasets.**
 
-`latincy-learn` takes Latin text, runs it through a LatinCy spaCy model, and
+`latincy-learn` takes *any* Latin text, runs it through a LatinCy spaCy model, and
 returns exercises with answer keys: 28 types in 7 families (morphology, syntax,
 vocabulary, semantics, entities, reading, production). Answers are read from
 the model's annotations (lemmas, morphology, dependency parse, named entities);
