@@ -7,7 +7,7 @@ latest changes to the codebase.*
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
-## [0.1.0] — 2026-12-22
+## [0.1.0] — 2026-12-23
 
 First release.
 
