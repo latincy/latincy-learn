@@ -45,6 +45,7 @@ First release.
 - Drill engine as package data (`templates/drill_engine.js`, `drill.css`): `window.LatincyDrills.mount(slotEl, bank, opts)`, themed through `--ld-*` custom properties.
 - `latincy-build-site INPUT_DIR OUTPUT_DIR`: a static drill site from `.txt`/`.txtd` files; `--layout nav|pages`, `--types`, `--kb`, `--report-url URL` (each learner report is also POSTed to URL as JSON). Without `--report-url` the site makes no network calls; pages use system fonts and load nothing from another host.
 - Grid cards have an answer key, and recall, tile and memory cards a replay button; using either counts as one mistake.
+- Every other card has a Show answer button: it shows the answer (*Perseus · Iovis*; *Tense: future perfect, Number: Sing*; *form = meaning* pairs), ends the card and counts as one mistake.
 - `dep_click` accepts every correct token (`correct_indices`); near answers (`near_indices`) are marked yellow and not counted as mistakes.
 - `latincy-learn-generate-bank`, `latincy-learn-preview-bank`, and the terminal quiz `latincy-learn`.
 - `latincy-learn` and `latincy-learn-generate-bank` take sentences from a plaintext file (`--input FILE`) or a latincy-readers corpus (`--reader NAME`, default `perseus`, the UD Latin Perseus treebank; `--reader-root DIR`, `--fileids GLOB`, `--download`; `[readers]` extra). Only the sentence text is read: every annotation comes from the LatinCy model.
