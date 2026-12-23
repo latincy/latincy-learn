@@ -135,7 +135,7 @@ class TestBankFiltering:
     def test_default_types_without_lexicon(self):
         _, skipped = available_types(SUBSTRATE_TYPES, substrate_layers(make_machine(with_syntax=True)))
         skipped.pop("collocation_pair")
-        assert set(skipped) == {"transform", "principal_parts", "decline_typed", "synopsis",
+        assert set(skipped) == {"transform", "principal_parts", "principal_parts_extended", "decline_typed", "synopsis",
                                 "participle_rewrite"}
         assert all(v["install"] == "latincy-learn[lexicon]" for v in skipped.values())
 

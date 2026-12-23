@@ -95,4 +95,7 @@ dev = [
     # Whitaker's glosses (whitakers_words pipe) so dev builds get real
     # Latin->English vocab drills; same package as the [lexicon] extra.
     "latincy-lexicon>=0.14.0",
+    "tabulate>=0.10.0",
+    "ipykernel>=7.4.0",
+    "nbconvert>=7.18.0",
 ]

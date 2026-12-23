@@ -7,7 +7,7 @@
 **Latin exercise builder powered by [LatinCy](https://github.com/latincy) models/tools/datasets.**
 
 `latincy-learn` takes Latin text, runs it through a LatinCy spaCy model, and
-returns exercises with answer keys: 27 types in 7 families (morphology, syntax,
+returns exercises with answer keys: 28 types in 7 families (morphology, syntax,
 vocabulary, semantics, entities, reading, production). Answers are read from
 the model's annotations (lemmas, morphology, dependency parse, named entities);
 with the `[lexicon]` extra, glosses, inflected forms and principal parts are
@@ -37,7 +37,7 @@ pip install "https://huggingface.co/latincy/la_core_web_lg/resolve/main/la_core_
 | extra | installs | needed for |
 |---|---|---|
 | `[model]` | spacy | `ExercisePipeline`, `latincy-learn`, `latincy-learn-generate-bank`, `latincy-build-site` |
-| `[lexicon]` | latincy-lexicon | `transform`, `principal_parts`, `decline_typed`, `synopsis`, `participle_rewrite`; the `gloss` layer |
+| `[lexicon]` | latincy-lexicon | `transform`, `principal_parts`, `principal_parts_extended`, `decline_typed`, `synopsis`, `participle_rewrite`; the `gloss` layer |
 | `[readers]` | latincy-readers | `latincy-learn`, `latincy-learn-generate-bank`: sentences from a corpus (`--reader`; not needed with `--input FILE`) |
 <!-- extras:end -->
 
@@ -72,10 +72,43 @@ bank = bank_from_substrate(machine_dict, count_per_type=5, seed="my-work-1")
 
 NB: This feature is primarily designed to support forthcoming LatinCy pedagogical tools.
 
+## One exercise type from a passage
+
+`latincy-learn generate` makes a quiz of one exercise type from one passage: up to `-n` items, each on a different word. It needs `[model]`; `principal_parts` and the other types that list `lexicon` also need `[lexicon]`. The passage here is the first paragraph of the Perseus story in Ritchie's *Fabulae Faciles*, at `examples/ritchie-perseus-1.txt` in this repository (not in the installed package).
+
+```bash
+latincy-learn generate -e list    # every type, its aliases and the layers it needs
+latincy-learn generate -t examples/ritchie-perseus-1.txt -e principal_parts -n 10 --seed perseus
+```
+
+```text
+10 principal_parts items from ritchie-perseus-1.txt (10 different words)
+principal_parts: ritchie-perseus-1.txt
+Fill the blanked slot of a dictionary entry.
+
+ 1. narro, narrare, _____, narratum
+    = narravi
+
+ 2. appello, appellare, _____, appellatum
+    = appellavi
+ ...
+ 5. includo, _____, inclusi, inclusum
+    = includere
+ ...
+10. comprehendo, comprehendere, _____, comprehensum
+    = comprehendi
+```
+
+`principal_parts` takes the passage's verbs, and the answer is typed; `--choices` shows four options instead (the right part and wrong formations such as *narrivi*, *narrui*). `principal_parts_extended` (`-e ppx`) adds nouns: the genitive or the gender (*poeta, _____, m.*).
+
+`-o quiz.md` writes the same items as a worksheet with an answer key, and `-o quiz.json` as a bank for the drill engine. `--seed` gives the same quiz again. `-e` takes a type name, an alias or a unique prefix (`pp`, `prinparts`). If the passage gives fewer items than `-n`, the message says how many it found.
+
+A walk-through of the exercise types on the same passage, from the analysis to the items: [notebooks/exercises.ipynb](https://github.com/latincy/latincy-learn/blob/main/notebooks/exercises.ipynb).
+
 ## Exercise types
 
 <!-- catalog:begin (generated from `latincy-learn-catalog --readme`; tests/test_catalog.py checks it) -->
-**Morphology (11)**
+**Morphology (12)**
 
 | type | what the learner does | required layers | modeled on |
 |---|---|---|---|
@@ -87,6 +120,7 @@ NB: This feature is primarily designed to support forthcoming LatinCy pedagogica
 | `transform` | choose the form or sentence after one feature changes | lemma, lexicon, morph | Initium §§VIII–XVII; Ora Maritima p. 124; D'Ooge §§26, 30 |
 | `ending_cloze` | choose the ending that makes the adjective agree | lemma, morph, syntax | Initium §§I, II, IV, VI, VIII |
 | `principal_parts` | fill the blanked slot of a dictionary entry | lemma, lexicon | D'Ooge §§367, 515 |
+| `principal_parts_extended` | fill the blanked slot of a dictionary entry | lemma, lexicon | D'Ooge §§367, 515 |
 | `paradigm_sort` | place each form in its cell of the grid | lemma, morph | D'Ooge §§505, 520 |
 | `decline_typed` | type the declension; attested cells are given | lemma, lexicon, morph | D'Ooge §§59–94 |
 | `synopsis` | one person and number through every tense, active and passive | lemma, lexicon, morph | D'Ooge §198 |
@@ -182,11 +216,12 @@ The CLIs can read collections through [latincy-readers](https://github.com/latin
 
 ### Public Domain Latin Textbooks
 
-The following public domain Latin textbooks from Wikisource and Wikimedia Commons have been used to model exercise types:
+The following public domain Latin textbooks from Wikisource, Wikimedia Commons, and Project Gutenberg have been used for text examples as well as to model exercise types:
 
 <!-- credits:start (generated from the LatinCy resource catalog; do not edit by hand) -->
 | Source | Rights holder | License | Use |
 |---|---|---|---|
+| [Ritchie, Fabulae Faciles, ed. Kirtland (New York: Longmans, Green, 1903), Project Gutenberg #8997](https://www.gutenberg.org/ebooks/8997) | — | Public domain | included |
 | [Appleton and Jones, Initium (Cambridge UP, 1916)](https://commons.wikimedia.org/wiki/File:Initium;_a_first_Latin_course_on_the_direct_method_(IA_initiumfirstlati00appl).pdf) | — | Public domain | cited |
 | [D'Ooge, Latin for Beginners (Boston: Ginn, 1911)](https://en.wikisource.org/wiki/Latin_for_beginners_%281911%29) | — | Public domain | cited |
 | [Maxey and Fay, A New Latin Primer (Boston: D. C. Heath, 1933)](https://commons.wikimedia.org/wiki/File:MAXEY,_Mima;_FAY,_Marjorie_-_A_New_Latin_Primer_(1933).pdf) | — | Public domain | cited |

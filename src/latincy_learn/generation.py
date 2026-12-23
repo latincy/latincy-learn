@@ -2496,6 +2496,7 @@ _SENTENCE_FACTORIES.update({
     "transform": _morph.make_transform_exercise,
     "ending_cloze": _morph.make_ending_cloze_exercise,
     "principal_parts": _morph.make_principal_parts_exercise,
+    "principal_parts_extended": _morph.make_principal_parts_extended_exercise,
     "relative_rewrite": _rewrite.make_relative_rewrite_exercise,
     "collocation_pair": make_collocation_pair_exercise,
     "participle_rewrite": _rewrite.make_participle_rewrite_exercise,
@@ -2516,6 +2517,7 @@ _TYPE_CLASS.update({
     "transform": _morph.TransformExercise,
     "ending_cloze": _morph.EndingClozeExercise,
     "principal_parts": _morph.PrincipalPartsExercise,
+    "principal_parts_extended": _morph.PrincipalPartsExtendedExercise,
     "paradigm_sort": _morph.ParadigmSortExercise,
     "decline_typed": _morph.DeclineTypedExercise,
     "synopsis": _morph.SynopsisExercise,
@@ -2526,8 +2528,8 @@ _TYPE_CLASS.update({
 
 # Types whose factories want the passage's spelling conventions.
 _ORTHOGRAPHY_TYPES = frozenset({
-    "form_production", "transform", "ending_cloze", "principal_parts", "paradigm_sort",
-    "decline_typed", "synopsis", "participle_rewrite",
+    "form_production", "transform", "ending_cloze", "principal_parts", "principal_parts_extended",
+    "paradigm_sort", "decline_typed", "synopsis", "participle_rewrite",
     "mc_cloze", "double_cloze", "semantic_pair", "free_response",
 })
 

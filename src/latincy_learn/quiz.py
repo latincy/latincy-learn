@@ -23,7 +23,7 @@ from latincy_learn.dynamics.components import components
 
 #: Short names accepted by ``-e`` besides the type names themselves.
 ALIASES: dict[str, str] = {
-    "prinparts": "principal_parts", "pp": "principal_parts",
+    "prinparts": "principal_parts", "pp": "principal_parts", "ppx": "principal_parts_extended",
     "cloze": "mc_cloze", "parse": "morph_parse", "decline": "decline_typed",
     "whq": "wh_question", "tiles": "sentence_tiles", "match": "column_match",
     "translate": "free_translation", "case": "case_function", "endings": "ending_cloze",
@@ -60,6 +60,18 @@ def resolve_type(name: str) -> str:
     if len(hits) == 1:
         return hits[0]
     raise ValueError(f"unknown exercise type {name!r}; one of: {', '.join(names)}")
+
+
+def with_choices(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Cards whose answer is typed by default (``principal_parts``) as multiple choice:
+    the options they keep in their metadata are shown."""
+    out = []
+    for item in items:
+        options = (item.get("metadata") or {}).get("options")
+        if options and not (item.get("display") or {}).get("options"):
+            item = {**item, "display": {**item["display"], "options": list(options)}}
+        out.append(item)
+    return out
 
 
 def variety_key(item: dict[str, Any]) -> str:
@@ -234,7 +246,8 @@ def as_text(items: list[dict[str, Any]], title: str) -> str:
         lines.append(f"{i:>2}. {question[0] if question else ''}")
         lines.extend(f"    {x}" for x in question[1:])
         lines.extend(f"    = {x}" for x in answer)
-    return "\n".join(lines) + "\n"
+        lines.append("")                  # a blank line between items
+    return "\n".join(lines)
 
 
 def as_markdown(items: list[dict[str, Any]], title: str) -> str:
@@ -291,6 +304,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="OUT.json: a bank for the drill engine; OUT.md: a worksheet with an answer "
                              "key; without -o: a listing with answers on stdout")
     parser.add_argument("--seed", default=None, help="Seed, for the same quiz again")
+    parser.add_argument("--choices", action="store_true",
+                        help="Show options for types whose answer is typed by default (principal_parts)")
     parser.add_argument("--model", default="la_core_web_lg", help="spaCy model (default: la_core_web_lg)")
     # Hidden until the word-list data it reads is public (PJB 2026-12-17).
     parser.add_argument("--words-dir", default=None, metavar="DIR", help=argparse.SUPPRESS)
@@ -354,6 +369,8 @@ def main(argv: list[str] | None = None) -> None:
     if not items:
         fail(f"no {type_name} items could be made from {source}.")
 
+    if args.choices:
+        items = with_choices(items)
     title = f"{type_name}: {source}"
     if suffix == ".json":
         bank = {"generated_at": datetime.now(timezone.utc).isoformat(),

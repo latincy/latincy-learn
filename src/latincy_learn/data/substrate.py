@@ -51,6 +51,7 @@ SUBSTRATE_TYPES: tuple[str, ...] = (
     "ending_cloze",
     "transform",
     "principal_parts",
+    "principal_parts_extended",
     "paradigm_sort",
     "recall",
     "relative_pronoun",

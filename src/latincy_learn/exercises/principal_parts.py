@@ -3,10 +3,16 @@
 D'Ooge §367 / §515 ("Give the principal parts and meaning of the following
 verbs"). The entry comes from latincy-lexicon (Whitaker's), formatted as a
 textbook gives it (``ambulo, ambulare, ambulavi, ambulatum``; ``rex,
-regis, m.``). Verb distractors are *plausible wrong formations* — the
-perfect built by another conjugation's pattern (``timavi`` for ``timui``) —
-which is the error learners actually make; noun distractors for the
-genitive slot are other real forms of the same noun.
+regis, m.``).
+
+``principal_parts`` is verbs only, as the term is used in teaching;
+``principal_parts_extended`` adds nouns (the genitive and gender slots).
+The answer is typed. Options are still made and kept in the item's metadata:
+verb distractors are *plausible wrong formations* — the perfect built by
+another conjugation's pattern (``timavi`` for ``timui``) — which is the error
+learners actually make; noun distractors for the genitive slot are other real
+forms of the same noun. With ``choices=True`` (``latincy-learn generate
+--choices``) they are shown and the card is multiple choice.
 """
 from __future__ import annotations
 
@@ -23,8 +29,9 @@ class PrincipalPartsExercise(Exercise):
     TYPE_NAME = "principal_parts"
     REQUIRED_LAYERS = frozenset({"lemma", "lexicon"})
 
-    def __init__(self, nlp: Any = None, **kwargs: Any) -> None:
+    def __init__(self, nlp: Any = None, *, choices: bool = False, **kwargs: Any) -> None:
         super().__init__(nlp=nlp, **kwargs)
+        self.choices = choices
         self._parts: list[str] = []
         self._slot: int = 1
         self._options: list[str] = []
@@ -57,25 +64,32 @@ class PrincipalPartsExercise(Exercise):
     def answer(self) -> str:
         return self._parts[self._slot]
 
+    @property
+    def accepted(self) -> list[str]:
+        """Typed answers that count: a gender may be typed without its period (``m``)."""
+        return list(dict.fromkeys([self.answer, self.answer.rstrip(".")]))
+
     def present(self) -> dict[str, Any]:
         if not self._prepared:
             raise RuntimeError("Exercise not prepared. Call prepare() first.")
         shown = list(self._parts)
         shown[self._slot] = "_____"
-        return {
-            "type": "principal_parts",
+        shown_card = {
+            "type": self.TYPE_NAME,
             "entry": ", ".join(shown),
             "tokens": list(self._tokens),
             "target_index": self._target,
-            "options": list(self._options),
-            "instruction": instruction("principal_parts"),
+            "instruction": instruction(self.TYPE_NAME),
         }
+        if self.choices:
+            shown_card["options"] = list(self._options)
+        return shown_card
 
     def evaluate(self, answer: str) -> ExerciseResult:
         if not self._prepared:
             raise RuntimeError("Exercise not prepared. Call prepare() first.")
         received = str(answer).strip()
-        correct = fold(received) == fold(self.answer)
+        correct = fold(received) in {fold(a) for a in self.accepted}
         self._result = ExerciseResult(
             correct=correct, expected=self.answer, received=received,
             error_type=ErrorType.CORRECT if correct else ErrorType.UNKNOWN,
@@ -92,7 +106,16 @@ class PrincipalPartsExercise(Exercise):
 
     def serialize(self, base: dict[str, Any], presentation: dict[str, Any]) -> dict[str, Any]:
         base["display"] = {k: presentation[k] for k in
-                           ("entry", "tokens", "target_index", "options", "instruction")}
+                           ("entry", "tokens", "target_index", "options", "instruction") if k in presentation}
         base["correct_answer"] = self.answer
-        base["metadata"] = {"lemma": self._lemma, "parts": list(self._parts), "slot": self._slot}
+        if len(self.accepted) > 1:        # a gender: m. or m
+            base["accepted"] = self.accepted
+        base["metadata"] = {"lemma": self._lemma, "parts": list(self._parts), "slot": self._slot,
+                            "options": list(self._options)}
         return base
+
+
+class PrincipalPartsExtendedExercise(PrincipalPartsExercise):
+    """Fill the blanked slot of a dictionary entry: verbs and nouns."""
+
+    TYPE_NAME = "principal_parts_extended"

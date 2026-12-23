@@ -133,7 +133,7 @@ class TestExercisesFromDoc:
         # Every registered type is attempted; the ones this doc can't answer are reported.
         # Types that need latincy-lexicon are skipped too when the [lexicon] extra is absent.
         needs_lexicon = {t for t, why in drills.skipped.items() if "lexicon" in why["missing"]}
-        lexicon_types = {"transform", "principal_parts", "decline_typed", "synopsis", "participle_rewrite"}
+        lexicon_types = {"transform", "principal_parts", "principal_parts_extended", "decline_typed", "synopsis", "participle_rewrite"}
         assert needs_lexicon == (set() if "lexicon" in drills.layers else lexicon_types)
         assert set(drills.skipped) - needs_lexicon == {
             "odd_one_out", "free_translation", "semantic_pair", "collocation_pair"}

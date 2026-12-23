@@ -48,8 +48,8 @@ _SITE_TYPES = [
     "mc_cloze", "column_match", "morph_parse",
     "double_cloze", "dep_click", "who_is_who", "odd_one_out",
     "wh_question", "case_function", "word_order",
-    "form_production", "transform", "ending_cloze", "principal_parts", "paradigm_sort",
-    "recall", "relative_pronoun", "free_translation", "decline_typed", "synopsis",
+    "form_production", "transform", "ending_cloze", "principal_parts", "principal_parts_extended",
+    "paradigm_sort", "recall", "relative_pronoun", "free_translation", "decline_typed", "synopsis",
     "relative_rewrite", "participle_rewrite", "sentence_tiles",
 ]
 

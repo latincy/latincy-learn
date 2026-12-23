@@ -15,6 +15,8 @@ class TestResolveType:
     def test_name_alias_prefix(self):
         assert resolve_type("principal_parts") == "principal_parts"
         assert resolve_type("prinparts") == "principal_parts"
+        assert resolve_type("ppx") == "principal_parts_extended"
+        assert resolve_type("principal_parts_e") == "principal_parts_extended"
         assert resolve_type("Morph-Parse") == "morph_parse"
         assert resolve_type("syn") == "synopsis"                 # a unique prefix
 
@@ -59,6 +61,21 @@ class TestSystematic:
 PP = {"id": "principal_parts_1", "type": "principal_parts", "correct_answer": "diuisi",
       "display": {"entry": "diuido, diuidere, _____, diuisum", "tokens": ["Gallia", "est"], "target_index": 0,
                   "options": ["diuidui", "diuisi"], "instruction": "Fill the blanked slot of a dictionary entry."}}
+PP_TYPED = {"id": "principal_parts_2", "type": "principal_parts", "correct_answer": "necavi",
+            "display": {"entry": "neco, necare, _____, necatum", "instruction": "Fill the blanked slot of a dictionary entry."},
+            "metadata": {"lemma": "neco", "options": ["necui", "necavi"]}}
+
+
+def test_with_choices_shows_the_kept_options():
+    from latincy_learn.quiz import render, with_choices
+
+    q, _ = render(PP_TYPED)
+    assert q == ["neco, necare, _____, necatum"]
+    shown = with_choices([PP_TYPED])[0]
+    assert shown["display"]["options"] == ["necui", "necavi"] and "options" not in PP_TYPED["display"]
+    assert with_choices([PP])[0] is PP          # already multiple choice: unchanged
+
+
 GRID = {"id": "synopsis_1", "type": "synopsis", "answer_cells": {"Pres|Act": "dat", "Past|Act": "dedit"},
         "display": {"mode": "type", "lemma": "do", "row_feature": "Tense", "rows": ["Pres", "Past"],
                     "col_feature": "Voice", "cols": ["Act"], "attested": ["Past|Act"], "chips": [],
@@ -92,6 +109,10 @@ class TestRendering:
     def test_own_instruction_is_shown_per_card(self):
         text = as_text([CLICK, PP], "mixed")
         assert "Find the subject of narrantur." in text and text.count("Fill the blanked slot") == 1
+
+    def test_items_are_separated_by_a_blank_line(self):
+        text = as_text([PP, PP], "two")
+        assert "    = diuisi\n\n 2. " in text and text.endswith("= diuisi\n")
 
 
 class TestCLI:

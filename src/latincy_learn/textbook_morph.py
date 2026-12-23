@@ -1,6 +1,6 @@
 """Factories for the textbook morphology family.
 
-form_production, transform, ending_cloze, principal_parts (sentence-level)
+form_production, transform, ending_cloze, principal_parts, principal_parts_extended (sentence-level)
 and paradigm_sort (passage-level). Most of them generate forms with
 latincy-lexicon (``data/lexicon.py``); each says what it does without it.
 Registered in ``generation.py`` alongside the syntax family (``textbook.py``).
@@ -21,7 +21,7 @@ from latincy_learn.exercises.paradigm_sort import (
     ParadigmSortExercise,
     SynopsisExercise,
 )
-from latincy_learn.exercises.principal_parts import PrincipalPartsExercise
+from latincy_learn.exercises.principal_parts import PrincipalPartsExercise, PrincipalPartsExtendedExercise
 from latincy_learn.exercises.wh_question import animacy_basis
 from latincy_learn.exercises.transform import TransformExercise
 from latincy_learn.generation import salience
@@ -588,15 +588,18 @@ def make_principal_parts_exercise(
     sentence: str,
     vocab_data: Any = None,
     orthography: Any = None,
+    *,
+    nouns: bool = False,
 ) -> PrincipalPartsExercise | None:
-    """Blank one principal part of a verb or noun from the sentence."""
+    """Blank one principal part of a verb from the sentence; with ``nouns``, of a noun too
+    (``principal_parts_extended``)."""
     if not lx.available():
         return None
     doc = nlp(sentence)
     orth = _orth(orthography, doc)
     plans = []
     for t in doc:
-        if t.pos_ not in ("VERB", "NOUN") or salience(t, vocab_data=vocab_data, allow_propn=False) <= 0:
+        if t.pos_ not in (("VERB", "NOUN") if nouns else ("VERB",)) or salience(t, vocab_data=vocab_data, allow_propn=False) <= 0:
             continue
         pp = lx.principal_parts(t.lemma_, t.pos_, attested=t.text)
         if not pp:
@@ -630,11 +633,21 @@ def make_principal_parts_exercise(
     if not plans:
         return None
     t, parts, slot, opts = random.choice(plans)
-    exercise = PrincipalPartsExercise(nlp=nlp)
+    exercise = (PrincipalPartsExtendedExercise if nouns else PrincipalPartsExercise)(nlp=nlp)
     exercise.prepare(parts=parts, slot=slot, options=opts,
                      tokens=dsp.words(doc), target_idx=t.i, lemma=t.lemma_)
     exercise.glue = tuple(dsp.glue_indices(doc))
     return exercise
+
+
+def make_principal_parts_extended_exercise(
+    nlp: Any,
+    sentence: str,
+    vocab_data: Any = None,
+    orthography: Any = None,
+) -> PrincipalPartsExercise | None:
+    """Blank one part of a verb's or a noun's dictionary entry from the sentence."""
+    return make_principal_parts_exercise(nlp, sentence, vocab_data, orthography, nouns=True)
 
 
 # -- paradigm sort (passage-level) ---------------------------------------------

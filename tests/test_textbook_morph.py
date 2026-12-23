@@ -157,11 +157,28 @@ class TestEndingCloze:
 class TestPrincipalParts:
     def test_verb_and_noun_slots(self, parsed):
         nlp, s, orth = parsed
-        exs = _all(m.make_principal_parts_exercise, nlp, s[2], orthography=orth)
+        exs = _all(m.make_principal_parts_extended_exercise, nlp, s[2], orthography=orth)
         entries = {(e.present()["entry"], e.answer) for e in exs}
         assert ("servo, _____, servavi, servatum", "servare") in entries or any(a == "servavi" for _, a in entries)
         for e in exs:
             assert e.answer in e._options and len(set(e._options)) == len(e._options)
+            assert e.TYPE_NAME == "principal_parts_extended"
+
+    def test_plain_type_is_verbs_only(self, parsed):
+        nlp, s, orth = parsed
+        for sentence in s:
+            for e in _all(m.make_principal_parts_exercise, nlp, sentence, orthography=orth):
+                assert e.TYPE_NAME == "principal_parts"
+                assert len(e._parts) >= 3 and e._parts[-1] not in ("m.", "f.", "n.")
+
+    def test_typed_by_default(self, parsed):
+        nlp, s, orth = parsed
+        e = next(iter(_all(m.make_principal_parts_exercise, nlp, s[2], orthography=orth)))
+        card = e.present()
+        assert "options" not in card and "_____" in card["entry"]
+        assert e.evaluate(e.answer.upper()).correct
+        item = e.serialize({}, card)
+        assert "options" not in item["display"] and item["metadata"]["options"] == e._options
 
     def test_fakes_are_wrong_formations(self, parsed):
         nlp, s, orth = parsed
@@ -395,7 +412,7 @@ class TestSweepPrincipalParts:
             ("eludet", "eludo", "VERB", f"{_FIN}|Person=3|Tense=Fut|Voice=Act", "root", None, ""),
             ("?", "?", "PUNCT", "", "punct", 2, ""),
         ])
-        exs = [e for e in _all(m.make_principal_parts_exercise, nlp, s, orthography=orth) if e._lemma == "furor"]
+        exs = [e for e in _all(m.make_principal_parts_extended_exercise, nlp, s, orthography=orth) if e._lemma == "furor"]
         assert exs and all(e._parts[:2] == ["furor", "furoris"] for e in exs)
 
     def test_common_gender_is_not_a_slot(self):                  # C5: "finis, finis, c."
@@ -405,7 +422,7 @@ class TestSweepPrincipalParts:
             ("videt", "video", "VERB", f"{_FIN}|Person=3|Tense=Pres|Voice=Act", "root", None, ""),
             (".", ".", "PUNCT", "", "punct", 2, ""),
         ])
-        exs = [e for e in _all(m.make_principal_parts_exercise, nlp, s, orthography=orth) if e._lemma == "finis"]
+        exs = [e for e in _all(m.make_principal_parts_extended_exercise, nlp, s, orthography=orth) if e._lemma == "finis"]
         assert exs and all(e._parts == ["finis", "finis"] and e._slot == 1 for e in exs)
 
     def test_fakes_can_be_pronounced(self):                      # C5: narrsum, discedtum, appelltum

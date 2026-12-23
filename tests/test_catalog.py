@@ -102,7 +102,7 @@ def test_readme_extras_table_is_generated_and_matches_pyproject(capsys):
     assert names == {name: sorted(packages) for name, packages, _ in catalog.EXTRAS}
 
     lexicon_row = next(line for line in block.splitlines() if line.startswith("| `[lexicon]`"))
-    for name in ("transform", "principal_parts", "decline_typed", "synopsis", "participle_rewrite"):
+    for name in ("transform", "principal_parts", "principal_parts_extended", "decline_typed", "synopsis", "participle_rewrite"):
         assert f"`{name}`" in lexicon_row
 
     catalog.main(["--extras"])

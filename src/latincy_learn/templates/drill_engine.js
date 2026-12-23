@@ -225,8 +225,8 @@
       else if (ex.type === "morph_parse") renderMorph(ex, card, fb, finish, miss);
       else if (ex.type === "double_cloze" || ex.type === "collocation_pair" || ex.type === "semantic_pair_cloze") renderDoubleCloze(ex, card, fb, finish, miss);
       else if (ex.type === "dep_click" || ex.type === "wh_question" || ex.type === "word_order") renderDepClick(ex, card, fb, finish, miss);
-      else if (ex.type === "case_function" || ex.type === "transform" || ex.type === "ending_cloze" || ex.type === "principal_parts" || ex.type === "relative_pronoun" || ex.type === "participle_rewrite") renderPick(ex, card, fb, finish, miss);
-      else if (ex.type === "form_production" || ex.type === "free_response" || ex.type === "free_response_cloze" || ex.type === "free_translation" || ex.type === "relative_rewrite") renderType(ex, card, fb, finish, miss);
+      else if (ex.type === "case_function" || ex.type === "transform" || ex.type === "ending_cloze" || (/^principal_parts/.test(ex.type) && (ex.display || {}).options) || ex.type === "relative_pronoun" || ex.type === "participle_rewrite") renderPick(ex, card, fb, finish, miss);
+      else if (ex.type === "form_production" || /^principal_parts/.test(ex.type) || ex.type === "free_response" || ex.type === "free_response_cloze" || ex.type === "free_translation" || ex.type === "relative_rewrite") renderType(ex, card, fb, finish, miss);
       else if (ex.type === "paradigm_sort" || ex.type === "decline_typed" || ex.type === "synopsis") renderParadigm(ex, card, fb, finish, miss);
       else if (ex.type === "recall") renderRecall(ex, card, fb, finish, miss);
       else if (ex.type === "sentence_tiles") renderTiles(ex, card, fb, finish, miss);
@@ -480,6 +480,7 @@
       // free_response: the cue (lemma or gloss) beside the blank, as form_production shows its lemma
       else if (d.sentence) card.appendChild(el("div", "sentence", esc(d.sentence).replace(/_{3,}/,
         '<span class="blank"></span>' + (d.cue && d.cue.text ? ` (${esc(d.cue.text)})` : ""))));
+      if (d.entry) card.appendChild(el("div", "entry", esc(d.entry).replace(/_{3,}/, '<span class="blank"></span>')));   // principal parts, typed
       if (d.features) card.appendChild(featureChips(d.features));
       card.appendChild(el("div", "prompt", esc(d.instruction || "")));
       const row = el("div", "type-row");
