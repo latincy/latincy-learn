@@ -115,10 +115,17 @@ def _treebank_root(cls: Any, root: Path) -> Path:
     treebanks = {key(d.name): d for d in root.iterdir() if d.is_dir() and key(d.name).startswith("ud_")}
     if not treebanks:
         return root
-    if key(repo) not in treebanks:
-        found = ", ".join(sorted(d.name for d in treebanks.values()))
-        raise FileNotFoundError(f"No {repo} in {root} (found {found})")
-    return treebanks[key(repo)]
+    own = key(repo)
+    if own in treebanks:
+        return treebanks[own]
+    # A suffixed copy: UD_Latin-Perseus-master (GitHub zip), UD_Latin-Perseus-r2.15.
+    suffixed = sorted((d for k, d in treebanks.items() if k.startswith(own + "_")), key=lambda d: d.name)
+    if len(suffixed) == 1:
+        return suffixed[0]
+    found = ", ".join(sorted(d.name for d in treebanks.values()))
+    if suffixed:
+        raise FileNotFoundError(f"More than one {repo} in {root} ({found}): point --reader-root at the one to read")
+    raise FileNotFoundError(f"No {repo} in {root} (found {found})")
 
 
 def sentences_from_reader(

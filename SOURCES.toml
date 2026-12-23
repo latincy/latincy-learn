@@ -17,3 +17,12 @@ inputs = [
   { ref = "textbook-maxey-fay-1933", role = "cites", via = "README Textbooks" },
   { ref = "textbook-sonnenschein-1909", role = "cites", via = "README Textbooks" },
 ]
+
+# The example passage and the notebook that runs on it: in the repository, not in the package.
+[artifacts.examples]
+path = "examples/"
+license = "public-domain"
+published = ["github:latincy/latincy-learn"]
+inputs = [
+  { ref = "text-ritchie-1903", role = "publishes", via = "examples/ritchie-perseus-1.txt" },
+]

@@ -168,6 +168,20 @@ class TestTreebankRoot:
             open_reader("DownloadingReader", root=tmp_path)
         assert not opened
 
+    @pytest.mark.parametrize("own", ["UD_Latin-Perseus-master", "UD_Latin-Perseus-r2.15"])
+    def test_a_suffixed_copy_is_picked(self, opened, tmp_path, own):
+        for name in (own, "UD_Latin-ITTB"):
+            (tmp_path / name).mkdir()
+        open_reader("DownloadingReader", root=tmp_path)
+        assert opened[0]["root"] == str(tmp_path / own)
+
+    def test_two_suffixed_copies_are_an_error(self, opened, tmp_path):
+        for name in ("UD_Latin-Perseus-master", "UD_Latin-Perseus-r2.15"):
+            (tmp_path / name).mkdir()
+        with pytest.raises(FileNotFoundError, match="More than one UD_Latin-Perseus"):
+            open_reader("DownloadingReader", root=tmp_path)
+        assert not opened
+
     def test_the_treebank_itself_is_used_as_given(self, opened, tmp_path):
         (tmp_path / "not-to-release").mkdir()
         open_reader("DownloadingReader", root=tmp_path)
