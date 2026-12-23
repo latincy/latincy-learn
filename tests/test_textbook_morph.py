@@ -186,6 +186,30 @@ class TestPrincipalParts:
                   if e._lemma == "timeo" and e._slot == 2)
         assert ex.answer == "timui" and {"timavi", "timivi"} & set(ex._options)
 
+    def test_typed_variants_accepted(self):
+        from latincy_learn.exercises.principal_parts import PrincipalPartsExercise as PP
+
+        def card(parts, slot):
+            e = PP()
+            e.prepare(parts=parts, slot=slot, options=[parts[slot], "x"])
+            return e
+
+        cases = [
+            (["furor", "furari", "furatus sum"], 2, "furatus"),          # deponent without sum
+            (["audio", "audire", "audivi", "auditum"], 2, "audii"),       # A&G §181
+            (["audio", "audire", "audiui", "auditum"], 2, "audii"),       # u-only spelling
+            (["consilium", "consilii", "n."], 1, "consili"),             # A&G §49b
+            (["filius", "filii", "m."], 1, "fili"),
+            (["poeta", "poetae", "m."], 2, "m"),
+        ]
+        for parts, slot, typed in cases:
+            e = card(parts, slot)
+            assert e.evaluate(typed).correct, (parts, typed)
+            assert e.evaluate(parts[slot]).correct
+        assert not card(["neco", "necare", "necavi", "necatum"], 2).evaluate("necai").correct
+        assert not card(["deus", "dei", "m."], 1).evaluate("de").correct          # -i only after -ius/-ium
+        assert card(["neco", "necare", "necavi", "necatum"], 2).accepted == ["necavi"]
+
 
 class TestParadigmSort:
     @needs_lexicon

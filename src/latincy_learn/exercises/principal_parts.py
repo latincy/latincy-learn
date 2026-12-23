@@ -66,8 +66,22 @@ class PrincipalPartsExercise(Exercise):
 
     @property
     def accepted(self) -> list[str]:
-        """Typed answers that count: a gender may be typed without its period (``m``)."""
-        return list(dict.fromkeys([self.answer, self.answer.rstrip(".")]))
+        """Typed answers that count: the entry's own form, and the variants a textbook accepts.
+
+        A gender without its period (``m``); a deponent's participle without
+        ``sum`` (``furatus``); a perfect in -ii beside -ivi (``audii``, A&G §181);
+        a genitive in -i beside -ii from a noun in -ius / -ium (``consili``,
+        A&G §49b). Matching is by :func:`fold`, so u/v and macrons don't count.
+        """
+        answer = self.answer
+        out = [answer, answer.rstrip(".")]
+        if answer.endswith(" sum"):
+            out.append(answer[: -len(" sum")])
+        if self._slot == 2 and fold(answer).endswith("iui"):       # a verb's perfect (a noun's slot 2 is its gender)
+            out.append(answer[:-3] + "ii")
+        if self._slot == 1 and fold(answer).endswith("ii") and fold(self._parts[0]).endswith(("ius", "ium")):
+            out.append(answer[:-1])                                 # the genitive of filius, consilium
+        return list(dict.fromkeys(out))
 
     def present(self) -> dict[str, Any]:
         if not self._prepared:
@@ -108,7 +122,7 @@ class PrincipalPartsExercise(Exercise):
         base["display"] = {k: presentation[k] for k in
                            ("entry", "tokens", "target_index", "options", "instruction") if k in presentation}
         base["correct_answer"] = self.answer
-        if len(self.accepted) > 1:        # a gender: m. or m
+        if len(self.accepted) > 1:        # a gender without its period, a variant form
             base["accepted"] = self.accepted
         base["metadata"] = {"lemma": self._lemma, "parts": list(self._parts), "slot": self._slot,
                             "options": list(self._options)}

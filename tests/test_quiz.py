@@ -76,6 +76,19 @@ def test_with_choices_shows_the_kept_options():
     assert with_choices([PP])[0] is PP          # already multiple choice: unchanged
 
 
+def test_with_choices_gives_the_card_its_own_id():
+    from latincy_learn.bank import content_id, stem_id
+    from latincy_learn.quiz import with_choices
+
+    typed = dict(PP_TYPED, id=content_id(PP_TYPED, "principal_parts"))
+    typed["stem"] = stem_id(typed, "principal_parts")
+    shown = with_choices([typed])[0]
+    assert shown["id"] != typed["id"] and shown["id"] == content_id(shown, "principal_parts")
+    assert shown["stem"] == typed["stem"] == stem_id(shown, "principal_parts")   # same exercise, options drawn
+    dup = with_choices([dict(typed, id=typed["id"] + "-2")])[0]
+    assert dup["id"] == shown["id"] + "-2"
+
+
 GRID = {"id": "synopsis_1", "type": "synopsis", "answer_cells": {"Pres|Act": "dat", "Past|Act": "dedit"},
         "display": {"mode": "type", "lemma": "do", "row_feature": "Tense", "rows": ["Pres", "Past"],
                     "col_feature": "Voice", "cols": ["Act"], "attested": ["Past|Act"], "chips": [],

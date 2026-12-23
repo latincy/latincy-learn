@@ -64,12 +64,25 @@ def resolve_type(name: str) -> str:
 
 def with_choices(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Cards whose answer is typed by default (``principal_parts``) as multiple choice:
-    the options they keep in their metadata are shown."""
+    the options they keep in their metadata are shown.
+
+    The card is another question now, so it gets its own id (as
+    :func:`~latincy_learn.bank.content_id` promises); its ``stem`` stays, since
+    the options are drawn.
+    """
+    from latincy_learn.bank import content_id
+
     out = []
     for item in items:
         options = (item.get("metadata") or {}).get("options")
         if options and not (item.get("display") or {}).get("options"):
-            item = {**item, "display": {**item["display"], "options": list(options)}}
+            item = {**item, "display": {**(item.get("display") or {}), "options": list(options)}}
+            if item.get("id"):
+                old = str(item["id"])
+                base, dash, n = old.rpartition("-")
+                suffix = f"-{n}" if dash and n.isdigit() else ""
+                prefix = (base if suffix else old).rpartition("_")[0] or item.get("type")
+                item["id"] = content_id(item, prefix) + suffix
         out.append(item)
     return out
 
