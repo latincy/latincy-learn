@@ -98,6 +98,8 @@
   };
 
   const ROUND_SIZE = 10;            // cap each round at 10 items
+  // Grid cards: they carry their own "show answer key" (renderParadigm).
+  const PARADIGM_TYPES = new Set(["paradigm_sort", "decline_typed", "synopsis"]);
 
   function mount(slot, bank, opts) {
     opts = opts || {};
@@ -214,11 +216,16 @@
       const card = el("div", "card active");
       card.appendChild(el("div", "tag", esc(TAG[ex.type] || ex.type.replace(/_/g, " "))));
       const fb = el("div", "feedback");
-      let mistakes = 0;
+      let mistakes = 0, over = false, giveUp = null;
       // The feedback line joins the card at the first miss (it used to be
       // attached only on completion, so "try again" was set but never seen).
-      const miss = () => { mistakes++; card.appendChild(fb); };
-      const finish = () => { card.appendChild(fb); card.appendChild(nextButton()); card.appendChild(keyDetails(ex)); onComplete(mistakes === 0, mistakes); };
+      const miss = () => { if (over) return; mistakes++; card.appendChild(fb); };
+      // Once only: after "Show answer" a late click in the card cannot finish it again.
+      const finish = () => {
+        if (over) return;
+        over = true; if (giveUp) giveUp.remove();
+        card.appendChild(fb); card.appendChild(nextButton()); card.appendChild(keyDetails(ex)); onComplete(mistakes === 0, mistakes);
+      };
 
       if (ex.type === "cloze_mc" || ex.type === "mc_cloze" || ex.type === "who_is_who" || ex.type === "odd_one_out") renderCloze(ex, card, fb, finish, miss);
       else if (ex.type === "column_match" || ex.type === "match_madness") renderMatch(ex, card, fb, finish, miss);
@@ -231,7 +238,30 @@
       else if (ex.type === "recall") renderRecall(ex, card, fb, finish, miss);
       else if (ex.type === "sentence_tiles") renderTiles(ex, card, fb, finish, miss);
       else { card.appendChild(el("div", "prompt", (ex.display || {}).instruction || "")); finish(); }
+      // A way out of a card the learner cannot answer (a typo in a typed
+      // answer otherwise loops on "try again"). Paradigm grids have their own
+      // "show answer key". Showing the answer counts as a mistake, like a miss.
+      if (!over && !PARADIGM_TYPES.has(ex.type)) {
+        giveUp = el("button", "give-up", "Show answer");
+        giveUp.type = "button";
+        giveUp.onclick = () => {
+          card.querySelectorAll("button, input, textarea, select").forEach(x => { if (x !== giveUp) x.disabled = true; });
+          miss();
+          fb.className = "feedback shown";
+          fb.innerHTML = `Answer: <span class="key">${esc(answerText(ex))}</span>`;
+          finish();
+        };
+        card.appendChild(giveUp);
+      }
       return card;
+    }
+
+    // The answer as the learner reads it, for "Show answer".
+    function answerText(ex) {
+      if (Array.isArray(ex.pairs) && ex.pairs.length) return ex.pairs.map(p => `${p.form} = ${p.lemma}`).join(" · ");
+      if (ex.expected_morph && typeof ex.expected_morph === "object")
+        return Object.entries(foldTense(ex.expected_morph)).map(([k, v]) => `${k}: ${shown(k, v)}`).join(", ");
+      return String(ex.correct_answer == null ? "" : ex.correct_answer).split("|").join(" · ");
     }
 
     // --- cloze: wide blank in the sentence, click the right Latin word --------

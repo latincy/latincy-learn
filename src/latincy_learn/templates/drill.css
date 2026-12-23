@@ -39,6 +39,12 @@
 /* Report panel, appended to the card the learner reports */
 .latincy-drills .report-panel { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--ld-line); }
 .latincy-drills .report-panel .report-prompt { color: var(--ld-muted); font-size: 0.9rem; }
+.latincy-drills .give-up {
+  display: block; margin-top: 1rem; font: inherit; font-size: 0.9rem;
+  background: var(--ld-card); color: var(--ld-accent);
+  border: 1px solid var(--ld-accent); border-radius: 8px; padding: 0.35rem 0.8rem; cursor: pointer;
+}
+.latincy-drills .feedback.shown { color: var(--ld-ink); }
 .latincy-drills .report-panel .ghost {
   font: inherit; font-size: 0.9rem; background: var(--ld-card); color: var(--ld-accent);
   border: 1px solid var(--ld-accent); border-radius: 8px; padding: 0.35rem 0.8rem; cursor: pointer;
