@@ -58,13 +58,16 @@ def test_every_source_locator_names_a_cited_work():
 
 
 def test_readme_and_citation_file_carry_the_works_cited():
+    import re
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
     block = (root / "README.md").read_text(encoding="utf-8").split("<!-- works:begin")[1].split("<!-- works:end -->")[0]
     assert [ln for ln in block.splitlines() if ln.startswith("- ")] == [catalog.cite(w) for w in catalog.WORKS]
     cff = (root / "CITATION.cff").read_text(encoding="utf-8").split("references:")[1]
-    assert cff.count("- type: book") == len(catalog.WORKS)
+    # The works cited, plus the example passage in examples/ (credited, not a model for any type).
+    books = re.findall(r'- type: book\n    abbreviation: "([^"]+)"', cff)
+    assert sorted(books) == sorted([w.key for w in catalog.WORKS] + ["Fabulae Faciles"])
     for w in catalog.WORKS:
         assert f'title: "{w.title}"' in cff and f'url: "{w.url}"' in cff and f"year: {w.year}" in cff, w.key
 
