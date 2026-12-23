@@ -245,6 +245,7 @@
         giveUp = el("button", "give-up", "Show answer");
         giveUp.type = "button";
         giveUp.onclick = () => {
+          (card.studyEnds || []).forEach(end => end());        // a study phase stops: no controls are built after
           card.querySelectorAll("button, input, textarea, select").forEach(x => { if (x !== giveUp) x.disabled = true; });
           miss();
           fb.className = "feedback shown";
@@ -261,6 +262,8 @@
       if (Array.isArray(ex.pairs) && ex.pairs.length) return ex.pairs.map(p => `${p.form} = ${p.lemma}`).join(" · ");
       if (ex.expected_morph && typeof ex.expected_morph === "object")
         return Object.entries(foldTense(ex.expected_morph)).map(([k, v]) => `${k}: ${shown(k, v)}`).join(", ");
+      if (ex.correct_answer == null && (ex.correct_answer_a != null || ex.correct_answer_b != null))   // semantic_pair_cloze
+        return [ex.correct_answer_a, ex.correct_answer_b].filter(x => x != null).join(" · ");
       return String(ex.correct_answer == null ? "" : ex.correct_answer).split("|").join(" · ");
     }
 
@@ -750,7 +753,7 @@
       replay.type = "button"; replay.title = "replay"; replay.setAttribute("aria-label", "replay");
       let controls = null, timer = 0, visible = false, ended = false;
       const hide = () => {
-        if (!visible) return;
+        if (!visible || ended) return;
         visible = false; clearTimeout(timer);
         shown.style.display = "none"; bar.style.display = "none";
         if (controls) controls.forEach(c => { c.style.display = ""; });
@@ -768,7 +771,9 @@
       replay.onclick = () => { if (ended || visible) return; miss(); show(); };
       card.append(shown, bar);
       show();
-      return () => { ended = true; replay.style.display = "none"; };
+      const end = () => { ended = true; clearTimeout(timer); shown.onclick = null; bar.style.display = "none"; replay.style.display = "none"; };
+      (card.studyEnds = card.studyEnds || []).push(end);
+      return end;
     }
 
     // Feature/value chips (data, not prose): {"Tense": "Imp → Past"} etc.
