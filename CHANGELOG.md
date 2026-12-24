@@ -53,6 +53,6 @@ First release.
 
 ### Packaging
 
-- No base dependencies. Extras: `[model]` (spaCy), `[lexicon]` (latincy-lexicon >= 0.14.0; needed by `transform`, `principal_parts`, `decline_typed`, `synopsis`, `participle_rewrite`), `[readers]` (latincy-readers >= 1.9.0, < 2; sentences from a corpus for `latincy-learn` and `latincy-learn-generate-bank`, not needed with `--input FILE`).
+- No base dependencies. Extras: `[model]` (spaCy), `[lexicon]` (latincy-lexicon >= 0.14.0; needed by `transform`, `principal_parts`, `principal_parts_extended`, `decline_typed`, `synopsis`, `participle_rewrite`), `[readers]` (latincy-readers >= 1.9.0, < 2; sentences from a corpus for `latincy-learn` and `latincy-learn-generate-bank`, not needed with `--input FILE`).
 - `la_core_web_lg` is installed from its Hugging Face wheel, not from PyPI.
 
